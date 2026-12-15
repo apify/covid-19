@@ -1,21 +1,23 @@
 {
   "name": "covid-sk-3",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "This is a boilerplate of an Apify actor.",
   "dependencies": {
-    "apify": "^0.21.0",
-    "cheerio": "^1.0.0-rc.3",
-    "moment": "^2.29.1"
-    
+    "apify": "^4.0.0",
+    "cheerio": "^1.2.0",
+    "moment": "^2.31.0"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   },
   "devDependencies": {
-    "@apify/eslint-config": "0.0.3",
-    "eslint": "^6.8.0"
+    "@apify/eslint-config": "2.0.6",
+    "eslint": "^9.19.0"
   },
   "scripts": {
     "start": "node ./src/main.js",
     "test": "echo \"Error: oops, the actor has no tests yet, sad!\" && exit 1"
   },
-  "author": "David Rychlý <david.rychly@bootiq.io>",
+  "author": "David Rychlý <david@davidrychly.cz>",
   "license": "ISC"
 }

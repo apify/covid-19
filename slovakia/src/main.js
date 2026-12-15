@@ -1,16 +1,23 @@
-const Apify = require('apify');
-const httpRequest = require('@apify/http-request')
+const { Actor } = require('apify');
 const cheerio = require('cheerio');
 const moment = require('moment');
 const sourceUrl = 'https://korona.gov.sk/koronavirus-na-slovensku-v-cislach/';
 const LATEST = 'LATEST';
 
 
+const fetchSource = async (url) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) {
+        throw new Error(`Request to ${url} failed with HTTP ${response.status}`);
+    }
+    return response;
+};
+
 const getRegionData = async () => {
     let districts = new Array();
     const myUrl = "https://mapa.covid.chat/map_data";
-    const { body } = await httpRequest({ url: myUrl });
-    const b = JSON.parse(body);
+    const response = await fetchSource(myUrl);
+    const b = await response.json();
     const distr = b.districts;
     const distrLength = distr.length;
     for (var i = 0; i < distrLength; i++){
@@ -22,9 +29,9 @@ const getRegionData = async () => {
     return {districts}
 }
 
-Apify.main(async () => {
-    const kvStore = await Apify.openKeyValueStore('COVID-19-SLOVAK-3');
-    const dataset = await Apify.openDataset('COVID-19-SLOVAK-3-HISTORY');
+Actor.main(async () => {
+    const kvStore = await Actor.openKeyValueStore('COVID-19-SLOVAK-3');
+    const dataset = await Actor.openDataset('COVID-19-SLOVAK-3-HISTORY');
 
     const { districts } = await getRegionData();
     // Delete and replace the same values of Bratislava and Košice
@@ -34,8 +41,8 @@ Apify.main(async () => {
     districts[19].town= "Košice";
 
     console.log('Getting data...');
-    const { body } = await httpRequest({ url: sourceUrl });
-    const $ = cheerio.load(body);
+    const response = await fetchSource(sourceUrl);
+    const $ = cheerio.load(await response.text());
 
     const infectedPCR = $('#block_6037862491b9a > div > p').text().replace(/[^0-9]/g, '');
     const infectedAG = $('#block_60378c0bc4f85 > div > p').text().replace(/[^0-9]/g, '');
@@ -100,20 +107,19 @@ Apify.main(async () => {
     };
     console.log(result)
 
-    let latest = await kvStore.getValue(LATEST);
-    if (!latest) {
-        await kvStore.setValue('LATEST', result);
-        latest = result;
-    }
-    delete latest.lastUpdatedAtApify;
-    const actual = Object.assign({}, result);
-    delete actual.lastUpdatedAtApify;
+    const latest = await kvStore.getValue(LATEST);
+    if (latest) {
+        const previous = { ...latest };
+        const current = { ...result };
+        delete previous.lastUpdatedAtApify;
+        delete current.lastUpdatedAtApify;
 
-    if (JSON.stringify(latest) !== JSON.stringify(actual)) {
-        await dataset.pushData(result);
+        if (JSON.stringify(previous) !== JSON.stringify(current)) {
+            await dataset.pushData(result);
+        }
     }
 
     await kvStore.setValue('LATEST', result);
-    await Apify.pushData(result);
+    await Actor.pushData(result);
 }
 );
