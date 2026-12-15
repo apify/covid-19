@@ -1,0 +1,25 @@
+{
+  "$schema": "https://apify-projects.github.io/actor-json-schemas/output.json?v=0.3",
+  "actorOutputSchemaVersion": 1,
+  "title": "COVID-19 statistics in Slovakia",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Run snapshot",
+      "description": "JSON array with the snapshot collected by this run, including national COVID-19 figures, district counts, and timestamps. Missing national figures may appear as zero, and the source update timestamp may be null.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?format=json&clean=1"
+    },
+    "latest": {
+      "type": "string",
+      "title": "Latest published snapshot",
+      "description": "A single JSON object from the public key-value store. Later runs may overwrite this shared snapshot.",
+      "template": "https://api.apify.com/v2/key-value-stores/GlTLAdXAuOz6bLAIO/records/LATEST?disableRedirect=true"
+    },
+    "history": {
+      "type": "string",
+      "title": "Historical snapshots",
+      "description": "A shared public dataset that appends a snapshot when its data changes. Changes to the Apify collection timestamp alone are ignored.",
+      "template": "https://api.apify.com/v2/datasets/oUWi8ci7F2R9V5ZFy/items?format=json&clean=1"
+    }
+  }
+}

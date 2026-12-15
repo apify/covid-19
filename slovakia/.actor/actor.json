@@ -1,0 +1,8 @@
+{
+  "actorSpecification": 1,
+  "name": "covid-sk-3",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "../INPUT_SCHEMA.json",
+  "output": "./output_schema.json"
+}
